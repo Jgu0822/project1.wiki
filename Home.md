@@ -1,13 +1,11 @@
 ![크기변환 logo4](https://user-images.githubusercontent.com/116870666/234500415-310bb686-f328-4bca-8822-abcbe9a74b57.png)
 ***
 # 📌 Product
-## ✔️ 상품 
+## ✔️ 상품 Entity, Dto, Repository
 - 상품 등록 시 기본키로 “productId” 를 사용하였고 상품 추가 시 값이 1씩 자동 증가한다.<br>
 - 상품명은 null 이 될 수 없고 중복이 불가능 하기 때문에 not null, unique 설정<br>
 - 일 대 다 관계로 위시리스트, 주문목록, 댓글, 이미지 구현<br>
 - 상품을 가등록 상태이거나 이미지가 없는 상품을 위해서 0일 때 이미지가 없고 1일 때 이미지가 있음<br>
-- 카테고리 : it(아이티) / enter(예체능) / design(디자인) / office(사무) / marketing(마케팅) / invest(재테크)<br>
-     각각의 카테고리별로 정렬해서 고객 입장에서의 편의성을 살림<br>
 
 ## 💻 code
 <details>
@@ -166,4 +164,311 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
     Page<ProductEntity> findAll(Pageable pageable);
 }
 ```
+</details>
+
+***
+## ✔️ 상품 등록
+- it(아이티) / enter(예체능) / design(디자인) / office(사무) / marketing(마케팅) / invest(재테크)<br>
+각각의 카테고리별로 상품을 세분화해서 고객 입장에서의 편의성을 살림
+- 처음 구성시에는 상품쪽 Controller에 있었는데 상품 등록은 권한이 있는 사람만 등록이 가능하기
+때문에 AdminController로 이동
+- 상품을 등록시 상품의 이미지가 있는 것이 맞지만 상품이 아직 가등록되었거나 이미지가 없는<br>
+상품도 있을 수 있다고 생각되어 이미지가 없으면 0으로 있으면 1로 설정함<br>
+
+## 💻 code
+<details>
+<summary>ProductEntity</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품등록(이미지 없을 때)
+    public static ProductEntity toProductEntity(ProductDto productDto){
+        ProductEntity productEntity = new ProductEntity();
+        // id 정보 필요 X
+        productEntity.setProductType(productDto.getProductType());
+        productEntity.setProductName(productDto.getProductName());
+        productEntity.setProductDesc(productDto.getProductDesc());
+        productEntity.setProductPrice(productDto.getProductPrice());
+        productEntity.setAttachImg(0);
+        productEntity.setReviewCount(0);  // 기본 리뷰수 0으로 설정 (int 타입은 null 허용시 에러)
+        return productEntity;
+    }
+
+// 상품등록(이미지 있을 때)
+public static ProductEntity toProductEntityGoImgInclude(ProductDto productDto) {
+        ProductEntity productEntity = new ProductEntity();
+        // id 정보 필요 X
+        productEntity.setProductType(productDto.getProductType());
+        productEntity.setProductName(productDto.getProductName());
+        productEntity.setProductDesc(productDto.getProductDesc());
+        productEntity.setProductPrice(productDto.getProductPrice());
+        productEntity.setAttachImg(1);
+
+        return productEntity;
+    }
+```
+</details>
+<details>
+<summary>Product Service</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품등록 추가시
+    @Transactional //추가, 삭제, 수정시 적용
+    public void insertProduct(ProductDto productDto) throws IOException {
+
+//        System.out.println(productDto.getProductDesc()+ " <<");
+        //이미지가 없을 때
+        if (productDto.getImgFile().isEmpty()){
+
+            ProductEntity productEntity = ProductEntity.toProductEntity(productDto);
+            productRepository.save(productEntity);
+        }
+        //이미지가 있을 때
+        else {
+
+            //1. 이미지 받아오기
+
+            MultipartFile multipartFile = productDto.getImgFile();
+            String originalImgName = multipartFile.getOriginalFilename(); //원본파일이름
+            UUID uuid = UUID.randomUUID(); // 랜덤 이미지 이름
+
+            String newImgName = uuid + "_" +originalImgName; //새로운 이미지 이름
+            String filePath = "C:/saveFiles/" + newImgName; //이미지 경로
+
+            multipartFile.transferTo(new File(filePath)); // 이미지 경로 탐색
+
+            ProductEntity productEntity = ProductEntity.toProductEntityGoImgInclude(productDto);
+            Long productId = productRepository.save(productEntity).getProductId();
+
+            Optional<ProductEntity> productEntity1 = productRepository.findById(productId);
+            ProductEntity productEntity2 = productEntity1.get(); //id에 해당하는 상품
+
+            ImgEntity imgEntity = ImgEntity.toImgEntity(productEntity2, originalImgName, newImgName);
+            imgRepository.save(imgEntity); // 파일저장
+        }
+    }
+```
+</details>
+<details>
+<summary>Product Controller → AdminController</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+### 🔔 insertGet
+```java
+//상품 등록시 url
+    @GetMapping("/productInsert")
+    public String insertGet(Model model) {
+
+        model.addAttribute("productDto", new ProductDto());
+        return "admin/adminProductInsert";
+}
+```
+### 🔔 insertPost
+```java
+@PostMapping("/productInsert")
+public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDto productDto) throws IOException {
+
+        productService.insertProduct(productDto);
+        return "redirect:/admin/productList";
+}
+```
+</details>
+
+## 🖥️ 실행화면
+<details>
+<summary>productinsert.html</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Product Insert</title>
+    <link rel="stylesheet" th:href="@{/css/product/productInsert.css}">
+</head>
+
+<body>
+<div th:replace="~{fragments/common/header :: headerFragment}"></div>
+<div class="productInsert">
+    <div class="productInsert-con">
+        <div class="productInsert-form">
+            <form th:action="@{/product/productInsert}" method="POST" th:object="${productDto}" enctype="multipart/form-data">
+
+                <ul>
+                    <h2>상품 등록</h2>
+
+                    <li class="s2">
+
+                        <label th:for="productType">카테고리</label>
+                        <input type="radio" th:field="*{productType}" value="It">아이티
+                        <input type="radio" th:field="*{productType}" value="Enter">예체능
+                        <input type="radio" th:field="*{productType}" value="Design">디자인
+                        <input type="radio" th:field="*{productType}" value="Office">사무
+                        <input type="radio" th:field="*{productType}" value="Marketing">마케팅
+                        <input type="radio" th:field="*{productType}" value="Invest">재태크
+                    </li>
+
+                    <li class="s2">
+                        <label th:for="productName">상품명</label>
+                        <input type="text" th:field="*{productName}" placeholder="상품명을 입력하세요.">
+                    </li>
+
+                    <li class="s2">
+                        <label th:for="productPrice">상품가격</label>
+                        <input type="text" th:field="*{productPrice}" placeholder="가격을 입력하세요.">
+                    </li>
+
+                    <li class="s2">
+                        <label th:for="productDesc">상품설명</label> <br>
+                        <textarea name="productDesc" id="productDesc" cols="100" rows="30"></textarea>
+                    </li>
+
+                    <li class="s2">
+                        <label th:for="imgFile">이미지 첨부</label> <br>
+                        <input type="file" name="imgFile">
+                    </li>
+
+
+                    <li class="s3">
+                        <input type="submit" value="상품등록" class="s3Sub">
+                        <a th:href="@{/}" class="s3Sub">HOME</a>
+                    </li>
+                </ul>
+
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/common/footer :: footerFragment}"></div>
+</body>
+</html>
+```
+</details>
+<details>
+<summary>productinsert.css</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```css
+@import url(../common/reset.css);
+@import url(../common/header.css);
+@import url(../common/footer.css);
+/*product insert*/
+
+.error{
+    color:#ff0000;
+    font-size:8px;
+    font-weight:bold;
+ }
+
+ .productInsert{
+    width: 100%;
+    height: auto;
+    background: url(../img/shop1.jpg) no-repeat 50%/cover;
+    /*흑백처리*/
+    filter: grayscale(80%);
+ }
+
+ .productInsert .productInsert-con{
+    width: auto;
+    height: 900px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+ }
+
+ .productInsert .productInsert-con .productInsert-form{
+    flex:0 1 500px;
+    border: 0px solid;
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 0 5px #222222;
+    border-radius: 5px 20px 5px 2px;
+    background-color: #ffffff;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul{
+    border-radius: 5px 20px 0px 0px;
+    display: flex;
+    flex-direction: column;
+    border: 0px solid #ff0000;
+    box-sizing: border-box;
+    gap: 10px;
+    background-color: rgb(194, 203, 255);
+    /* padding: 0 20px; */
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li{
+    border: 0px solid #faa453;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s1{
+    border-radius: 5px 20px 0px 0px;
+    background-color: rgb(83, 83, 255);
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: bold;
+    padding: 10px 20px;
+    box-sizing: border-box;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s2{
+    padding: 5px 10px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s2 label{
+    flex: 90px;
+    background-color: rgb(83, 83, 255);
+    color: #ffffff;
+    padding: 5px 10px;
+    box-sizing: border-box;
+    line-height: 20px;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s2 input{
+    flex: 4;
+    /* background-color: #ffffff; */
+    padding: 5px 10px;
+    box-sizing: border-box;
+    border: 1px solid #cccccc;
+    line-height: 20px;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s3{
+    padding: 5px 10px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s3 .s3Sub{
+    flex: 1;
+    text-align: center;
+    border: 0;
+    background-color: rgb(83, 83, 255);
+    color: #ffffff;
+    padding: 8px 0;
+    cursor: pointer;
+    transition: all 0.3s;
+ }
+
+ .productInsert .productInsert-con .productInsert-form ul li.s3 .s3Sub:hover{
+    background-color: rgb(41, 41, 248);
+    color: #ffffff;
+    font-weight: bold; 
+ }
+```
+</details>
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_092916_1](https://user-images.githubusercontent.com/116870666/234516416-fa3de3f0-f9f2-4513-889f-42e442626488.jpg)
 </details>
