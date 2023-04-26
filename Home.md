@@ -254,7 +254,7 @@ public static ProductEntity toProductEntityGoImgInclude(ProductDto productDto) {
 <summary>Product Controller → AdminController</summary>
 
 <!-- summary 아래 한칸 공백 두어야함 -->
-### 🔔 insertGet
+🔔 insertGet
 ```java
 //상품 등록시 url
     @GetMapping("/productInsert")
@@ -264,7 +264,7 @@ public static ProductEntity toProductEntityGoImgInclude(ProductDto productDto) {
         return "admin/adminProductInsert";
 }
 ```
-### 🔔 insertPost
+🔔 insertPost
 ```java
 @PostMapping("/productInsert")
 public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDto productDto) throws IOException {
@@ -276,6 +276,7 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 </details>
 
 ## 🖥️ View
+
 <details>
 <summary>productinsert.html</summary>
 
