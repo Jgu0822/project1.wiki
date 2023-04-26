@@ -10,7 +10,7 @@
      각각의 카테고리별로 정렬해서 고객 입장에서의 편의성을 살림
 ***
 <details>
-<summary>💻 code(ProductEntity)</summary>
+## <summary>💻 code(ProductEntity)</summary>
 
 <!-- summary 아래 한칸 공백 두어야함 -->
 ```java
@@ -80,7 +80,7 @@ public class ProductEntity {
 ```
 </details>
 <details>
-<summary>💻 code(ProductDto)</summary>
+## <summary>💻 code(ProductDto)</summary>
 
 <!-- summary 아래 한칸 공백 두어야함 -->
 ```java
