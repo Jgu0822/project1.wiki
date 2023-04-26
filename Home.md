@@ -81,9 +81,8 @@ public class ProductEntity {
 ```
 </details>
 
-## 
 <details>
-<summary>💻 code(ProductDto)</summary>
+<summary>ProductDto</summary>
 
 <!-- summary 아래 한칸 공백 두어야함 -->
 ```java
