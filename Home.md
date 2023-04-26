@@ -1159,6 +1159,9 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 <!-- summary 아래 한칸 공백 두어야함 -->
 ![20230417_141836_1](https://user-images.githubusercontent.com/116870666/234520535-2a3816e5-6214-47e8-ae87-c72f7bee6338.jpg)
 </details>
+
+⚠️ 고객 권한 접근 시(상품 상세 목록)
+  
 <details>
 <summary>productDetail.html</summary>
 
@@ -1579,4 +1582,3 @@ align-items: center;
 <!-- summary 아래 한칸 공백 두어야함 -->
 ![20230417_141836_7](https://user-images.githubusercontent.com/116870666/234521359-de0904b3-21a1-455c-b2c0-9b952a5cebfd.jpg)
 </details>
-⚠️ 고객 권한 접근 시(상품 상세 목록)
