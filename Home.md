@@ -9,9 +9,9 @@
 - 카테고리 : it(아이티) / enter(예체능) / design(디자인) / office(사무) / marketing(마케팅) / invest(재테크)<br>
      각각의 카테고리별로 정렬해서 고객 입장에서의 편의성을 살림
 ***
-## 
+## 💻 code
 <details>
-<summary>💻 code(ProductEntity)</summary>
+<summary>ProductEntity</summary>
 
 <!-- summary 아래 한칸 공백 두어야함 -->
 ```java
