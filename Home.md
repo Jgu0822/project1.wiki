@@ -275,7 +275,7 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 ```
 </details>
 
-## 🖥️ 실행화면
+## 🖥️ View
 <details>
 <summary>productinsert.html</summary>
 
@@ -471,4 +471,316 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 
 <!-- summary 아래 한칸 공백 두어야함 -->
 ![20230417_092916_1](https://user-images.githubusercontent.com/116870666/234516416-fa3de3f0-f9f2-4513-889f-42e442626488.jpg)
+</details>
+
+***
+## ✔️ 상품 목록
+- 카테고리  : it / enter(예체능) / design(디자인) / office(사무) / marketing(마케팅) / invest(재테크) 분리하여 가져올 수 있게끔 구현
+- 상품 목록, 상품 상세 목록을 고객용, 관리자용을 따로 구별
+- 상품 목록 고객의 편의성을 위해 상품 배치를 Grid이용
+- 상품 상세페이지 (고객용) 구매하기 윗 공간에는 상품 상세 설명 이미지 삽입가능
+
+## 💻 code (ProductService)
+<details>
+<summary>상품 목록 페이지</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품 목록
+    // 상품 카테고리 별 페이지 가져오기(It)
+    public List<ProductDto> ItProductListDo(String productType) {
+
+        List<ProductEntity> ItProductEntityList = productRepository.findByProductTypeDesc(productType);
+        List<ProductDto> ItProductDtoList = new ArrayList<>();
+
+        for(ProductEntity productEntity : ItProductEntityList){
+            ItProductDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+
+
+        return ItProductDtoList;
+
+    }
+
+    // 상품 카테고리 별 페이지 가져오기(Design)
+    public List<ProductDto> DesignProductListDo(String productType) {
+        List<ProductEntity> DesignProductEntityList = productRepository.findByProductTypeDesc(productType);
+        List<ProductDto> DesignProductDtoList = new ArrayList<>();
+
+        for (ProductEntity productEntity : DesignProductEntityList){
+            DesignProductDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+
+        return  DesignProductDtoList;
+    }
+
+    // 상품 카테고리 별 페이지 가져오기(Enter)
+    public List<ProductDto> EnterProductListDo(String productType) {
+        List<ProductEntity> EnterProductEntityList = productRepository.findByProductTypeDesc(productType);
+        List<ProductDto> EnterProductDtoList = new ArrayList<>();
+
+        for (ProductEntity productEntity : EnterProductEntityList){
+            EnterProductDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+        return EnterProductDtoList;
+    }
+
+    // 상품 카테고리 별 페이지 가져오기(Office)
+    public List<ProductDto> OfficeProductListDo(String productType) {
+        List<ProductEntity> OfficeProductEntityList = productRepository.findByProductTypeDesc(productType);
+        List<ProductDto> OfficeProductDtoList = new ArrayList<>();
+
+        for (ProductEntity productEntity : OfficeProductEntityList){
+            OfficeProductDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+        return OfficeProductDtoList;
+
+    }
+
+    // 상품 카테고리 별 페이지 가져오기(Marketing)
+    public List<ProductDto> MarketingProductListDo(String productType) {
+        List<ProductEntity> MarketingProductEntityList = productRepository.findByProductTypeDesc(productType);
+        List<ProductDto> MarketingProductDtoList = new ArrayList<>();
+
+        for (ProductEntity productEntity : MarketingProductEntityList){
+            MarketingProductDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+        return MarketingProductDtoList;
+    }
+
+    // 상품 카테고리 별 페이지 가져오기(Invest)
+    public List<ProductDto> InvestProductListDo(String productType) {
+        List<ProductEntity> InvestProductEntityList = productRepository.findByProductTypeDesc(productType);
+        List<ProductDto> InvestProductDtoList = new ArrayList<>();
+
+        for (ProductEntity productEntity : InvestProductEntityList){
+            InvestProductDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+        return InvestProductDtoList;
+
+    }
+```
+</details>
+<details>
+<summary>상품 목록 페이징</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품 목록 페이징
+    public Page<ProductDto> ProductPagingList(String productType,Pageable pageable) {
+
+        //Page<ProductEntity> ItProductEntityList = productRepository.findAll(pageable);
+        Page<ProductEntity> ProductEntityList = productRepository.findAllByProductType(productType,pageable);
+        Page<ProductDto> ProductDtoList = ProductEntityList.map(ProductDto::toProductDto);
+
+        return ProductDtoList;
+    }
+```
+</details>
+<details>
+<summary>상품 상세 페이지</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품 목록 상세 페이지 가져오기
+    public ProductDto findByProduct(Long id) {
+
+        Optional<ProductEntity> optionalProductEntity = productRepository.findById(id);
+
+
+        if (optionalProductEntity.isPresent()) {
+            return ProductDto.toProductDto(optionalProductEntity.get());
+        } else {
+            return null;
+        }
+    }
+```
+</details>
+<details>
+<summary>관리자용 페이지 모든 상품 리스트</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+//관리자용 페이지 모든 상품 리스트
+    public List<ProductDto> productListDo() {
+        List<ProductEntity> productEntityList = productRepository.findAll();
+        List<ProductDto> productDtoList = new ArrayList<>();
+
+        for (ProductEntity productEntity : productEntityList) {
+            productDtoList.add(ProductDto.toProductDto(productEntity));
+        }
+        return productDtoList;
+    }
+```
+</details>
+<details>
+<summary>관리자용 페이지 모든 상품 리스트 페이징</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+//관리자용 페이징
+    public Page<ProductDto> ProductAllPagingList(Pageable pageable) {
+        Page<ProductEntity> ProductEntityList = productRepository.findAll(pageable);
+        Page<ProductDto> ProductDtoList = ProductEntityList.map(ProductDto::toProductDto);
+
+        return ProductDtoList;
+    }
+```
+</details>
+
+## 💻 code (ProductController)
+<details>
+<summary>상품 목록 페이지</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+@GetMapping("/productList")
+    public String pagingList(@RequestParam("productType") String productType,
+                             @PageableDefault(page = 0,size = 8, sort = "productId",
+                                     direction = Sort.Direction.DESC) Pageable pageable,
+                             Model model){
+
+
+        if(productType.equals("It")||productType.equals("it")){
+            List<ProductDto> productDtoList = productService.ItProductListDo(productType);
+            model.addAttribute("productList",productDtoList);
+
+            Page<ProductDto> productList=productService.ProductPagingList(productType,pageable);
+
+            Long total=productList.getTotalElements();
+            int bockNum=4;
+            int nowPage=productList.getNumber()+1;
+            int startPage=Math.max(1,productList.getNumber()-bockNum);
+            int endPage=productList.getTotalPages();
+
+            model.addAttribute("total",total);
+            model.addAttribute("productList",productList);
+            model.addAttribute("nowPage",nowPage);
+            model.addAttribute("startPage",startPage);
+            model.addAttribute("endPage",endPage);
+
+            return "product/productList";
+        }
+        if(productType.equals("Design")||productType.equals("design")){
+            List<ProductDto> productDtoList = productService.DesignProductListDo(productType);
+            model.addAttribute("productList",productDtoList);
+
+            Page<ProductDto> productList=productService.ProductPagingList(productType,pageable);
+
+            Long total=productList.getTotalElements();
+            int bockNum=4;
+            int nowPage=productList.getNumber()+1;
+            int startPage=Math.max(1,productList.getNumber()-bockNum);
+            int endPage=productList.getTotalPages();
+
+            model.addAttribute("total",total);
+            model.addAttribute("productList",productList);
+            model.addAttribute("nowPage",nowPage);
+            model.addAttribute("startPage",startPage);
+            model.addAttribute("endPage",endPage);
+
+            return "product/productList2";
+        }
+        if(productType.equals("Enter")||productType.equals("enter")){
+            List<ProductDto> productDtoList = productService.EnterProductListDo(productType);
+            model.addAttribute("productList",productDtoList);
+
+            Page<ProductDto> productList=productService.ProductPagingList(productType,pageable);
+
+            Long total=productList.getTotalElements();
+            int bockNum=4;
+            int nowPage=productList.getNumber()+1;
+            int startPage=Math.max(1,productList.getNumber()-bockNum);
+            int endPage=productList.getTotalPages();
+
+            model.addAttribute("total",total);
+            model.addAttribute("productList",productList);
+            model.addAttribute("nowPage",nowPage);
+            model.addAttribute("startPage",startPage);
+            model.addAttribute("endPage",endPage);
+
+            return "product/productList3";
+        }
+        if(productType.equals("Office")||productType.equals("office")){
+            List<ProductDto> productDtoList = productService.OfficeProductListDo(productType);
+            model.addAttribute("productList",productDtoList);
+
+            Page<ProductDto> productList=productService.ProductPagingList(productType,pageable);
+
+            Long total=productList.getTotalElements();
+            int bockNum=4;
+            int nowPage=productList.getNumber()+1;
+            int startPage=Math.max(1,productList.getNumber()-bockNum);
+            int endPage=productList.getTotalPages();
+
+            model.addAttribute("total",total);
+            model.addAttribute("productList",productList);
+            model.addAttribute("nowPage",nowPage);
+            model.addAttribute("startPage",startPage);
+            model.addAttribute("endPage",endPage);
+
+            return "product/productList4";
+        }
+        if(productType.equals("Marketing")||productType.equals("marketing")){
+            List<ProductDto> productDtoList = productService.MarketingProductListDo(productType);
+            model.addAttribute("productList",productDtoList);
+
+            Page<ProductDto> productList=productService.ProductPagingList(productType,pageable);
+
+            Long total=productList.getTotalElements();
+            int bockNum=4;
+            int nowPage=productList.getNumber()+1;
+            int startPage=Math.max(1,productList.getNumber()-bockNum);
+            int endPage=productList.getTotalPages();
+
+            model.addAttribute("total",total);
+            model.addAttribute("productList",productList);
+            model.addAttribute("nowPage",nowPage);
+            model.addAttribute("startPage",startPage);
+            model.addAttribute("endPage",endPage);
+
+            return "product/productList5";
+        }
+        if(productType.equals("Invest")||productType.equals("invest")){
+            List<ProductDto> productDtoList = productService.InvestProductListDo(productType);
+            model.addAttribute("productList",productDtoList);
+            Page<ProductDto> productList=productService.ProductPagingList(productType,pageable);
+
+            Long total=productList.getTotalElements();
+            int bockNum=4;
+            int nowPage=productList.getNumber()+1;
+            int startPage=Math.max(1,productList.getNumber()-bockNum);
+            int endPage=productList.getTotalPages();
+
+            model.addAttribute("total",total);
+            model.addAttribute("productList",productList);
+            model.addAttribute("nowPage",nowPage);
+            model.addAttribute("startPage",startPage);
+            model.addAttribute("endPage",endPage);
+
+            return "product/productList6";
+        }
+
+        return null;
+    }
+```
+</details>
+<details>
+<summary>상품 상세페이지</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+@GetMapping("/productDetail/{id}")
+    public String detail(@PathVariable("id") Long productId, Model model) {
+
+        ProductDto product = productService.findByProduct(productId);
+
+        if (product != null) {
+            model.addAttribute("product", product);
+            return "admin/adminProductDetail";
+        } else {
+            return "redirect:/admin/productInsert";
+        }
+    }
+```
 </details>
