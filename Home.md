@@ -787,7 +787,7 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 </details>
 
 ## 🖥️ View
-⚠️ 고객 권한 접근 시
+⚠️ 고객 권한 접근 시(상품 목록)
 <details>
 <summary>productList.html</summary>
 
@@ -1159,3 +1159,424 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 <!-- summary 아래 한칸 공백 두어야함 -->
 ![20230417_141836_1](https://user-images.githubusercontent.com/116870666/234520535-2a3816e5-6214-47e8-ae87-c72f7bee6338.jpg)
 </details>
+<details>
+<summary>productDetail.html</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Detail</title>
+    <link rel="stylesheet" th:href="@{/css/product/productDetail.css}">
+</head>
+
+<body>
+<div th:replace="~{fragments/common/header :: headerFragment}"></div>
+<div class="container">
+    <div class="productDetail">
+        <div class="productDetail-con">
+            <div class="productDetail-form">
+                <div class="left-menu1" th:if="${product.attachImg==1}">
+                    <img th:src="@{|/upload/${product.imgNewName}|}" alt="">
+                </div>
+                <div class="left-menu2" th:if="${product.attachImg==0}">
+                    <img src="https://via.placeholder.com/500" alt="">
+                </div>
+                <div class="right-menu">
+                    <ul>
+                        <li class="title">
+                            <!-- <span>상품명</span> -->
+                            <span th:text="${product.productName}"></span>
+                        </li>
+                        <li class="price">
+                            <!-- <span>상품가격</span> -->
+                            <span th:text="${product.productPrice}"></span>
+                            <span>WON</span>
+                        </li>
+                        <!-- <li>
+                            <span>등록일</span>
+                            <span th:text="*{#temporals.format(product.productCreate, 'yyyy년 MM월 dd일')}"></span>
+                        </li> -->
+                        <li>
+                            <span>리뷰 수</span>
+                            <span th:text="${product.reviewCount}"></span>
+                        </li>
+                        <li class="btn1">
+                            <!-- <a th:href="@{|/product/update/${product.productId}|}">Update</a> -->
+                            <!-- <a href="@{|/product/delete/${product.id}|}">Delete</a>-->
+                            <a th:href="@{|/wish/putCart/${product.productId}|}">장바구니</a>
+                            <a th:href="@{|/wish/orderList/${product.productId}|}">구매하기</a>
+        <!--                            <a href="/product/productList">List</a>-->
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="Desc">
+            <ul>
+                <!-- <span>상품설명</span> -->
+                <li class="DescSub">
+                    <span th:text="${product.productDesc}"></span>
+                </li>
+                <!-- <li>
+                    <img src="https://via.placeholder.com/600x1600" alt="상품설명">
+                </li> -->
+                <li class="btn2">
+                    <a th:href="@{|/wish/orderList/${product.productId}|}">구매하기</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="review">
+        <div class="review-con">
+            <h2>리뷰</h2>
+            <div class="review-list">
+                <table>
+                    <tr>
+                        <th>번호</th>
+                        <th>작성자번호</th>
+                        <th>내용</th>
+                        <th>작성시간</th>
+                    </tr>
+                    <tr th:each="review: ${reviewDtoList}">
+                        <td th:text="${review.reviewId}"></td>
+                        <td th:text="${review.userId}"></td>
+                        <td th:text="${review.reviewContent}"></td>
+                        <td th:text="${#temporals.format(review.reviewDate, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    </tr>
+                </table>
+            </div>
+
+                <div class="review-write">
+                    <form th:action="@{/review/reviewWrite}" method="POST">
+
+                        <input type="hidden" readonly name="productId" th:value="${product.productId}">
+                        <ul>
+<!--                            <li class="class2">-->
+<!--                                <input style="line-height:20px;padding:10px; box-sizing: border-box;" name="userId"-->
+<!--                                       id="userId" placeholder="본인의 회원번호를 입력하시오 본인 회원상세정보 확인">-->
+<!--                            </li>-->
+                            <li>
+                                <textarea style="line-height:20px;padding:10px; box-sizing: border-box;"
+                                          name="reviewContent" id="reviewContent" cols="30" rows="1"
+                                          placeholder="내용을 입력해주세요."></textarea>
+                            </li>
+                            <li>
+                                <input type="submit" value="리뷰작성">
+                            </li>
+                        </ul>
+                    </form>
+                </div>
+            </div>
+    </div>
+    <div th:replace="~{fragments/common/footer :: footerFragment}"></div>
+</body>
+
+</html>
+```
+</details>
+<details>
+<summary>productDetail.css</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```css
+@import url(../common/reset.css);
+@import url(../common/header.css);
+@import url(../common/footer.css);
+/*memberDetail*/
+.header{
+  position: static; /*포지션 기본*/
+}
+
+.container{
+  width: 100%;
+}
+
+.container .productDetail{
+  width: 100%;
+}
+
+.container .productDetail .productDetail-con{
+  width: 100%;
+  padding: 36px 0;
+  box-sizing: border-box;
+  height: auto;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container .productDetail .productDetail-con .productDetail-form{
+  flex: 0 1 1000px;
+  max-height: 500px;
+  /* border: 1px solid #00000034; */
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  /*x(가로) y(세로) 퍼짐 색상*/
+  /* box-shadow: 1px 10px 10pX #000000; */
+}
+
+
+
+/*왼쪽 메뉴바***************************************************************/
+.container .productDetail .productDetail-con .productDetail-form .left-menu1{
+  flex: 1;
+  border: 0px solid #ff0000;
+  width: 600px;
+}
+
+/*이미지 크기 설정*/
+.container .productDetail .productDetail-con .productDetail-form .left-menu1 img{
+  max-width: 100%;
+  width: 500px !important;
+  height: 500px !important;
+  object-fit: cover;
+  display: block;
+}
+.container .productDetail .productDetail-con .productDetail-form .left-menu2 img{
+  display: block;
+}
+
+/*오른쪽 메뉴바*************************************************************/
+.container .productDetail .productDetail-con .productDetail-form .right-menu{
+  flex: 0.5;
+  border: 0px solid #ffff00;
+  width: 300px;
+  
+  margin-left: 60px;
+  
+}
+
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul{
+  width: 300px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul li{
+  box-sizing: border-box;
+}
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul li.title{
+  margin: 0 0 50px 0;
+  font-weight: 600;
+  padding: 40px 0 0;
+  font-size: 20px;
+  border-top: 2px solid #222;
+}
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul li.desc{
+  margin: 0 0 50px 0;
+  line-height: 25px;
+  font-size: 14px;
+  max-width: 550px;
+  word-break: keep-all;
+  white-space: normal;
+}
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul li.price{
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul li.btn1{
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.container .productDetail .productDetail-con .productDetail-form .right-menu ul li.btn1 a{
+  background-color: #2196f3;
+  color: #ffffff;
+  flex: 1;
+  text-align: center;
+  line-height: 30px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+/*밑 상품 설명 시작*/
+.container .productDetail .Desc{
+  width: 100%;
+  float: left;
+  padding: 72px 0;
+  box-sizing: border-box;
+
+  white-space: normal;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.container .productDetail .Desc ul li.DescSub{
+  border-top: 2px solid #222;
+  display:inline-block;
+  word-break: keep-all;
+  flex: 1;
+  width: 100%;
+}
+
+/* 나중에 시간이 된다면 판매자 정보 넣을 자리 */
+.container .productDetail .Desc ul li.DescSub2{
+  border-top: 0px solid #222;
+  display:inline-block;
+  word-break: keep-all;
+  flex: 0.5;
+  width: 400px;
+}
+
+.container .productDetail .Desc ul li{
+  flex: 0 1 600px;
+  height: auto;
+  display: flex;
+  justify-content: left;
+  align-items: center;
+
+  padding: 20px;
+  border: 1px #000000;
+}
+
+.container .productDetail .Desc ul li.btn2 a{
+  background-color: #2196f3;
+  color: #ffffff;
+  width: 600px;
+  text-align: center;
+  line-height: 30px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+/* 리뷰 */
+.container .review{
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container .review .review-con{
+  width: 600px;
+  box-sizing: border-box;
+  /* header, footer 제외한 높이가 .container 높이로 설정*/
+  height: calc(100vh-193px);
+
+  display: inline-block;
+  justify-content: left;
+  align-items: center;
+}
+
+.container .review .blank{
+  border-top: 0px solid #222;
+  display:inline-block;
+  word-break: keep-all;
+  /* flex: 0.5; */
+  width: 340px;
+}
+
+.container .review .review-con h2{
+  text-align: left;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  background-color: #2196f3;
+  color: #ffffff;
+}
+
+.review-con ul {
+padding: 20px;
+display: block;
+justify-content: center;
+align-items: center;
+}
+
+/*본인의 회원 번호를 입력하시오....*/
+.review-con ul li.class2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  /*수정한 부분 */
+  width: 560px;
+}
+
+.review-con input {
+  flex: 1;
+}
+
+.review-con ul li textarea {
+  width: 560px;
+  height: 300px;
+}
+
+.review-con input[type=submit] {
+  background-color: #2196f3;
+  color: #ffffff;
+  border: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.review-list{
+  padding: 10px 0;
+  box-sizing: border-box;
+}
+
+.review-list table{
+  width: 100%;
+  border: 1px solid #000000;
+  border-collapse: collapse;
+}
+
+.review-list table th, td{
+  border: 1px solid #000000;
+  padding: 10px;
+}
+
+.review-con ul li textarea {
+  width: 560px;
+  height: 300px;
+}
+
+.review-con input[type=submit] {
+  background-color: #2196f3;
+  color: #ffffff;
+  border: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.review-list{
+  padding: 10px 0;
+  box-sizing: border-box;
+}
+
+.review-list table{
+  width: 100%;
+  border: 1px solid #000000;
+  border-collapse: collapse;
+}
+
+.review-list table th, td{
+  border: 1px solid #000000;
+  padding: 10px;
+}
+```
+</details>
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_141836_7](https://user-images.githubusercontent.com/116870666/234521359-de0904b3-21a1-455c-b2c0-9b952a5cebfd.jpg)
+</details>
+⚠️ 고객 권한 접근 시(상품 상세 목록)
