@@ -767,7 +767,7 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
 ```
 </details>
 <details>
-<summary>상품 상세페이지</summary>
+<summary>상품 상세페이지(관리자용)</summary>
 
 <!-- summary 아래 한칸 공백 두어야함 -->
 ```java
@@ -784,4 +784,378 @@ public String insertPost(@RequestParam("imgFile") MultipartFile files, ProductDt
         }
     }
 ```
+</details>
+
+## 🖥️ View
+⚠️ 고객 권한 접근 시
+<details>
+<summary>productList.html</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>productList</title>
+    <link rel="stylesheet" th:href="@{/css/product/productList.css}">
+</head>
+
+<body>
+<div th:replace="~{fragments/common/header :: headerFragment}"></div>
+</div>
+<div class="container">
+    <div class="productList">
+            <div class="left-menu">
+                <h2>IT</h2>
+                <ul>
+                    <img src="/img/product/it/ListIcon01.png" width="200px" height="100px" alt="img">
+
+                    <h3>UX 기획</h3>
+                    <li><a href="#">웹·모바일앱 기획</a></li>
+                    <li><a href="#">프로그램·기타 기획</a></li>
+
+                    <h3>웹</h3>
+                    <li><a href="#">홈페이지</a></li>
+                    <li><a href="#">프론트앤드·퍼블리싱</a></li>
+
+                    <h3>커머스</h3>
+                    <li><a href="#">쇼핑몰</a></li>
+                    <li><a href="#">쇼핑몰 수정·유지보수</a></li>
+
+                    <h3>모바일</h3>
+                    <li><a href="#">앱</a></li>
+                    <li><a href="#">앱 수정·유지보수</a></li>
+                </ul>
+            </div>
+        <div class="productList-con">
+            <div class="top-menu">
+                <h1 class="title">IT</h1>
+                <div class="search-menu">
+                    <ul>
+                        <li>가격순</li>
+                        <li>시간순</li>
+                        <li>조회순</li>
+                        <li class="search">
+                            <form th:action="@{/product/productList/search}" method="get">
+                                <input type="hidden" name="It" id="It" value="It" readonly>
+                                <input type="text" name="search" id="search">
+                                <input type="submit" value="검색">
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="shop-menu">
+                <div class="shop-menu-con">
+                    <ul>
+                        <th:block th:each="product: ${productList}">
+                            <li>
+                                <div class="top-con" th:if="${product.attachImg==1}">
+                                    <!-- 그림 클릭시 상세페이지로 연결 -->
+                                    <!-- <img th:src="@{|/upload/${product.imgNewName}|}" alt=""> -->
+                                    <a th:href="@{|/product/detail/${product.productId}|}">
+                                        <img th:src="@{|/upload/${product.imgNewName}|}" alt="">
+                                    </a>
+                                </div>
+                                <div class="top-con" th:if="${product.attachImg==0}">
+                                    <a th:href="@{|/product/detail/${product.productId}|}">
+                                        <img src="https://via.placeholder.com/200x200" alt="">
+                                    </a>
+                                </div>
+                                <div class="bottom-con">
+                                    <ul>
+                                        <!-- <li>
+                                            <span>번호 :</span>
+                                            <span th:text="${product.productId}"></span>
+                                        </li> -->
+                                        <!-- <li>
+                                            <span>카테고리 :</span>
+                                            <span th:text="${product.productType}"></span>
+                                        </li> -->
+                                        <li class="name">
+<!--                                             <span>상품명 :</span>-->
+                                            <span th:text="${product.productName}"></span>
+                                        </li>
+                                        <!-- <li class="desc">
+                                            <span></span>
+                                            <span th:text="${product.productDesc}"></span>
+                                        </li> -->
+                                        <li class="price">
+                                            <span>₩</span>
+                                            <span th:text="${product.productPrice}"></span>
+                                            <span>원</span>
+                                        </li>
+                                        <!-- <li>
+                                            <span>상품등록시간 :</span>
+                                            <span
+                                                th:text="${#temporals.format(product.productCreate, 'yyyy년MM월dd일 HH시mm분ss초')}"></span>
+                                        </li> -->
+                                        <li class="review">
+                                            <span>리뷰 수</span>
+                                            <span th:text="${product.reviewCount}"></span>
+                                        </li>
+                                        <li class="detail">
+                                            <a th:href="@{|/product/detail/${product.productId}|}">상세보기</a>
+                                        </li>
+
+                                    </ul>
+                                </div>
+                            </li>
+                        </th:block>
+                    </ul>
+                </div>
+                <div class="page">
+                    <ul>
+                        <li>
+                            <a th:href="${productList.first} ? '#' : @{/product/productList?productType=it&(page=${productList.number-1})}">이전</a>
+
+                            <th:block th:each="page: ${#numbers.sequence(startPage, endPage)}">
+                                <span th:if="${page == nowPage}" th:text="${page}" th:classappend="class1"></span>
+                                <span th:unless="${page == nowPage}">
+                                                        <a th:href="@{/product/productList?productType=it&(page=${page-1})}"
+                                                           th:text="${page}"></a>
+                                                    </span>
+                            </th:block>
+
+                            <a th:href="${productList.last} ? '#' : @{/product/productList?productType=it&(page=${productList.number+1})}">다음</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div th:replace="~{fragments/common/footer :: footerFragment}"></div>
+</body>
+
+</html>
+```
+</details>
+<details>
+<summary>productList.css</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```css
+@import url(../common/reset.css);
+@import url(../common/header.css);
+@import url(../common/footer.css);
+/*ProductList(It)*/
+.header{
+  position: static; /*포지션 기본*/
+}
+
+.container{
+  width: 100%;
+  /* background-color: #cccccc; */
+}
+
+.container .productList{
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.container .productList .productList-con{
+  flex: 0 1 1600px;
+}
+
+/* 옆 메뉴바 */
+.container .productList .left-menu{
+  width: 250px;
+  border: 0px solid #ff0000;
+  padding: 30px;
+}
+
+.container .productList .left-menu h2{
+  font-size: 22px;
+  font-weight: 500;
+  text-align: center;
+  border-bottom: 2px solid #2196f3;
+  padding-bottom: 16px;
+}
+
+.container .productList .left-menu ul{
+  padding: 20px;
+  text-align: left;
+}
+
+.container .productList .left-menu ul img{
+  object-fit: contain;
+}
+
+.container .productList .left-menu ul h3{
+  padding: 10px;
+}
+
+.container .productList .left-menu ul li{
+  
+}
+
+/* 옆 메뉴바 끝*/
+
+.container .productList .productList-con .top-menu{
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.container .productList .productList-con .top-menu h1.title{
+  background-color: #2196f3;
+  color: #ffffff;
+  text-align: center;
+  padding: 10px;
+}
+
+.container .productList .productList-con .top-menu .search-menu{
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 가격순, 시간순, 조회순, 검색바 */
+.container .productList .productList-con .top-menu .search-menu ul{
+  flex: 0 1 auto;
+  display: flex;
+  justify-content: space-evenly;
+  background-color: #263bfa;
+  color: #ffffff;
+  gap: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.container .productList .productList-con .shop-menu{
+  width: 100%;
+  border: 0px solid;
+  box-sizing: border-box;
+}
+
+/*밑에 상품등록 버튼(나중에 다른 곳으로 이동?)*/
+.container .productList .productList-con .shop-menu ul li.insert{
+  text-align: end;
+  padding: 10px;
+  width: fit-content;
+}
+
+.container .productList .productList-con .shop-menu ul{
+  /* display: flex; */
+  justify-content: flex-end;
+}
+
+.container .productList .productList-con .shop-menu ul li{
+  flex: 0 1 auto;
+  /* display: flex; */
+  justify-content: space-evenly;
+  text-align: center;
+  background-color: rgb(255, 255, 255);
+  color: #000000;
+  gap: 10px;
+  /* padding: 8px; */
+  box-sizing: border-box;
+}
+
+/*상품 이름*/
+.container .productList .productList-con .shop-menu ul li.name{
+  font-size: 18px;
+  font-weight: bold;
+  padding: 10px;
+  text-align: left;
+}
+
+/*상품 가격*/
+.container .productList .productList-con .shop-menu ul li.price{
+  padding: 10px;
+  text-align: right;
+
+  font-size: 21px;
+  font-weight: bold;
+}
+
+/*상품 리뷰*/
+.container .productList .productList-con .shop-menu ul li.review{
+  text-align: right;
+  font-weight: normal;
+}
+
+/*상품 상세*/
+.container .productList .productList-con .shop-menu ul li.detail{
+  text-align: right;
+  font-weight: normal;
+}
+
+.container .productList .productList-con .shop-menu ul li a{
+  color: #000000;
+  text-align: center;
+}
+
+.container .productList .productList-con .shop-menu .shop-menu-con{
+  width: 100%;
+  border: 0px solid #00ff00;
+  box-sizing: border-box;
+  padding: 20px;
+}
+
+/*이미지 부모*/
+.container .productList .productList-con .shop-menu .shop-menu-con .top-con{
+  width: 100%;
+  border: 0px solid #00ff00;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/*이미지*/
+.container .productList .productList-con .shop-menu .shop-menu-con img{
+  border: 0px solid #ff0000;
+  width: 200px;
+  height: 200px;
+}
+
+/*Grid 4열*/
+.container .productList .productList-con .shop-menu .shop-menu-con > ul{
+  width: 100%;
+  border: 0px solid #ffff00;
+  box-sizing: border-box;
+  color: #ffffff;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr; /*4열*/
+  /* grid-template-columns: repeat(4, 1fr)); */
+  grid-template-rows: 400px 400px;
+  /* grid-template-rows: minmax(0,400px); 행 */
+  grid-auto-rows: minmax(0, 400px);
+  gap: 40px;
+}
+
+.container .productList .productList-con .shop-menu .shop-menu-con > ul > li{
+  box-shadow: 1px 2px 5px #4d4d4d;
+  padding: 5px;
+  box-sizing: border-box;
+  
+}
+
+.container .productList .productList-con .shop-menu .shop-menu-con > ul >li .top-con img{
+   width: 100%;
+   display: block;
+   
+}
+
+.container .productList .productList-con .shop-menu .page ul li{
+  background-color: #2196f3;
+  color: #ffffff;
+  text-align: center;
+  padding: 10px;
+}
+
+.container .productList .productList-con .shop-menu .page ul li a{
+  color: #ffffff;
+}
+```
+</details>
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_141836_1](https://user-images.githubusercontent.com/116870666/234520535-2a3816e5-6214-47e8-ae87-c72f7bee6338.jpg)
 </details>
