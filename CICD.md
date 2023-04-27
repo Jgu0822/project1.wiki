@@ -9,7 +9,7 @@
 
 - 프로젝트를 수정시 **배포**가 되도록 구성하였습니다.
 
-## code
+## 💻code
 <details>
 <summary>application.yml</summary>
 
