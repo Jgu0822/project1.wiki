@@ -153,3 +153,23 @@ jobs:
         run: aws deploy create-deployment --application-name $CODE_DEPLOY_APP_NAME --deployment-config-name CodeDeployDefault.OneAtATime --deployment-group-name $DEPLOYMENT_GROUP_NAME --s3-location bucket=$BUCKET_NAME,bundleType=zip,key=$PROJECT_NAME/$GITHUB_SHA.zip
 ```
 </details>
+
+## 🖥️View
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+🔔 인텔리제이에서 git을 실행 후 프로젝트를 업로드
+![git_cicd_ppt_1](https://user-images.githubusercontent.com/116870666/234734262-df4238d0-35a2-4368-89f4-e89e2e3d2e12.jpg)
+
+🔔 Github Repository - Action으로 가서 파일이 제대로 올라갔는지 확인한다.<br>
+확인 시 파일이 제대로 올라가 있지 않다면 코드의 문제일 수 있다.
+![20230417_162031_1](https://user-images.githubusercontent.com/116870666/234734225-b6f8ce4f-0056-44a2-ac10-4e18973ff7f3.jpg)
+
+🔔 파일이 제대로 올라가졌다면 AWS - EC2의 인스턴스 IP주소를 확인 후 주소로 접속한다.
+![20230427_101147_1](https://user-images.githubusercontent.com/116870666/234734552-4a66d007-26ce-4f4e-a05b-895622f0136c.jpg)
+
+🔔 해당 IP 주소 접속하면 CICD가 동작하고 있는 것을 확인 할 수 있다.
+![20230427_101316_1](https://user-images.githubusercontent.com/116870666/234734745-eb19d89f-fae8-49ab-9314-b655409f122c.jpg)
+
+</details>
