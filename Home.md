@@ -1583,7 +1583,7 @@ align-items: center;
 ![20230417_141836_7](https://user-images.githubusercontent.com/116870666/234521359-de0904b3-21a1-455c-b2c0-9b952a5cebfd.jpg)
 </details>
 
-⚠️ 관리자 권한 접근 시
+⚠️ 관리자 권한 접근 시 (상품전체목록)
 
 <details>
 <summary>adminProductList.html</summary>
@@ -1823,4 +1823,219 @@ align-items: center;
   gap: 20px;
 }
 ```
+</details>
+
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_150419_1](https://user-images.githubusercontent.com/116870666/234730451-9cd13b21-6b62-4ee4-ae3b-8c3d10bfefda.jpg)
+</details>
+
+⚠️ 관리자 권한 접근 시 (상품상세)
+
+<details>
+<summary>접기/펼치기</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>memberDetail</title>
+    <link rel="stylesheet" th:href="@{/css/admin/adminProductDetail.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- 레프트메뉴 -->
+        <div th:replace="~{fragments/common/adminLeftCon :: adminLeftConFragment}"></div>
+        <div class="right-con">
+            <!-- 어드민 헤더 -->
+            <div th:replace="~{fragments/common/adminHeader :: adminHeaderFragment}"></div>
+            <div class="bottom-header">
+                <h1>상품상세</h1>
+            </div>
+            <!-- 어드민 컨테이너 -->
+            <div class="con">
+                <!-- 회원상세 -->
+                <div class="productDetail">
+                  <!-- 회원정보 -->
+                  <div class="img">
+                    <span th:if="${product.attachImg==1}">
+                      <img name="imgNewName" th:src="@{|/upload/${product.imgNewName}|}" style="width: 400px; height: 400px;" alt="">
+                    </span>
+                    <span th:if="${product.attachImg==0}">
+                      <img src="https://via.placeholder.com/400" alt="">
+                    </span>
+                  </div>
+                    <ul>
+                      <li>
+                        <label th:for="productId">상품번호</label>
+                        <span th:text="${product.productId}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productCreate">상품등록일</label>
+                        <span th:text="${#temporals.format(product.productCreate, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productPrice">상품가격</label>
+                        <span th:text="${product.productPrice}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productName">상품명</label>
+                        <span th:text="${product.productName}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productDesc">상품내용</label>
+                        <span th:text="${product.productDesc}"></span>
+                      </li>
+                      <li>
+                        <label th:for="reviewCount">리뷰 수</label>
+                        <span th:text="${product.reviewCount}"></span>
+                      </li>
+                      <li>
+                        <a th:href="@{/admin/productList}">상품목록</a>
+                        <a th:href="@{|/admin/productUpdate/${product.productId}|}">상품수정</a>
+                        <a th:href="@{|/admin/productDelete/${product.productId}|}">상품삭제</a>
+                      </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+</body>
+</html>
+```
+</details>
+
+<details>
+<summary>접기/펼치기</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```css
+@import url(../common/adminHeader.css);
+@import url(../common/adminLeftCon.css);
+@import url(../common/reset.css);
+
+/* admin */
+
+.container{
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* right-con */
+
+.container .right-con{
+  width: calc(100vw - 250px);
+  height: 100%;
+}
+
+/* 
+.container .right-con .top-header{
+  width: 100%;
+  height: 50px;
+  border: 1px solid red;
+  box-sizing: border-box;
+}
+
+.container .right-con .top-header{
+  display: flex;
+  justify-content: flex-end;
+  padding: 5px 30px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+} */
+
+.container .right-con .top-header .gnb > ul{
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.container .right-con .top-header .gnb > ul > li a img{
+  width: 16px;
+  height: 16px;
+  font-weight: bold;
+}
+
+.container .right-con .bottom-header{
+  width: 100%;
+  height: 100px;
+  box-sizing: border-box;
+  border-bottom: 1px solid navy;
+  display: flex;
+  align-items: center;
+}
+
+.container .right-con .bottom-header h1{
+  line-height: 100%;
+  padding-left: 30px;
+  box-sizing: border-box;
+}
+
+/* 어드민 컨테이너 */
+
+.container .right-con .con{
+  height: calc(100vh - 150px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container .right-con .con .productDetail{
+  border: 1px solid navy;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.container .right-con .con .productDetail .img{
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* .container .right-con .con .memberDetail > ul{
+} */
+
+.container .right-con .con .productDetail > ul > li{
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+}
+
+.container .right-con .con .productDetail > ul > li:nth-child(7){
+  padding-top: 20px;
+}
+
+.container .right-con .con .productDetail > ul > li label{
+  background-color: navy;
+  color: white;
+  padding: 5px 10px;
+}
+
+.container .right-con .con .productDetail > ul > li span{
+  border: 1px solid navy;
+  flex: 8;
+  padding: 5px 10px;
+}
+
+.container .right-con .con .productDetail > ul > li a{
+  border: 1px solid navy;
+  padding: 5px 10px;
+}
+```
+</details>
+
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_151437_1](https://user-images.githubusercontent.com/116870666/234730409-3e3ad3d9-0a66-4f72-9fb0-69817af17a33.jpg)
 </details>
