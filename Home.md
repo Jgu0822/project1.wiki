@@ -2041,7 +2041,7 @@ align-items: center;
 </details>
 
 ***
-## ✔️ 상품 등록
+## ✔️ 상품 수정
 - 상품 수정 시 처음 수정페이지를 구성할 때 상품 쪽 Controller에 있었는데 <br>
 상품 수정은 권한이 있는 사람만 가능하기 때문에 AdminController로 변경
 
@@ -2136,4 +2136,380 @@ align-items: center;
 ```
 </details>
 
+## 🖥️ View
 
+⚠️ 관리자 권한 접근 시 (상품 상세)
+<details>
+<summary>adminProductDetail.html</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>memberDetail</title>
+    <link rel="stylesheet" th:href="@{/css/admin/adminProductDetail.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- 레프트메뉴 -->
+        <div th:replace="~{fragments/common/adminLeftCon :: adminLeftConFragment}"></div>
+        <div class="right-con">
+            <!-- 어드민 헤더 -->
+            <div th:replace="~{fragments/common/adminHeader :: adminHeaderFragment}"></div>
+            <div class="bottom-header">
+                <h1>상품상세</h1>
+            </div>
+            <!-- 어드민 컨테이너 -->
+            <div class="con">
+                <!-- 회원상세 -->
+                <div class="productDetail">
+                  <!-- 회원정보 -->
+                  <div class="img">
+                    <span th:if="${product.attachImg==1}">
+                      <img name="imgNewName" th:src="@{|/upload/${product.imgNewName}|}" style="width: 400px; height: 400px;" alt="">
+                    </span>
+                    <span th:if="${product.attachImg==0}">
+                      <img src="https://via.placeholder.com/400" alt="">
+                    </span>
+                  </div>
+                    <ul>
+                      <li>
+                        <label th:for="productId">상품번호</label>
+                        <span th:text="${product.productId}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productCreate">상품등록일</label>
+                        <span th:text="${#temporals.format(product.productCreate, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productPrice">상품가격</label>
+                        <span th:text="${product.productPrice}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productName">상품명</label>
+                        <span th:text="${product.productName}"></span>
+                      </li>
+                      <li>
+                        <label th:for="productDesc">상품내용</label>
+                        <span th:text="${product.productDesc}"></span>
+                      </li>
+                      <li>
+                        <label th:for="reviewCount">리뷰 수</label>
+                        <span th:text="${product.reviewCount}"></span>
+                      </li>
+                      <li>
+                        <a th:href="@{/admin/productList}">상품목록</a>
+                        <a th:href="@{|/admin/productUpdate/${product.productId}|}">상품수정</a>
+                        <a th:href="@{|/admin/productDelete/${product.productId}|}">상품삭제</a>
+                      </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+</body>
+</html>
+```
+</details>
+
+<details>
+<summary>adminProductDetail.css</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```css
+@import url(../common/adminHeader.css);
+@import url(../common/adminLeftCon.css);
+@import url(../common/reset.css);
+
+/* admin */
+
+.container{
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* right-con */
+
+.container .right-con{
+  width: calc(100vw - 250px);
+  height: 100%;
+}
+
+/* 
+.container .right-con .top-header{
+  width: 100%;
+  height: 50px;
+  border: 1px solid red;
+  box-sizing: border-box;
+}
+
+.container .right-con .top-header{
+  display: flex;
+  justify-content: flex-end;
+  padding: 5px 30px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+} */
+
+.container .right-con .top-header .gnb > ul{
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.container .right-con .top-header .gnb > ul > li a img{
+  width: 16px;
+  height: 16px;
+  font-weight: bold;
+}
+
+.container .right-con .bottom-header{
+  width: 100%;
+  height: 100px;
+  box-sizing: border-box;
+  border-bottom: 1px solid navy;
+  display: flex;
+  align-items: center;
+}
+
+.container .right-con .bottom-header h1{
+  line-height: 100%;
+  padding-left: 30px;
+  box-sizing: border-box;
+}
+
+/* 어드민 컨테이너 */
+
+.container .right-con .con{
+  height: calc(100vh - 150px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container .right-con .con .productDetail{
+  border: 1px solid navy;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.container .right-con .con .productDetail .img{
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* .container .right-con .con .memberDetail > ul{
+} */
+
+.container .right-con .con .productDetail > ul > li{
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+}
+
+.container .right-con .con .productDetail > ul > li:nth-child(7){
+  padding-top: 20px;
+}
+
+.container .right-con .con .productDetail > ul > li label{
+  background-color: navy;
+  color: white;
+  padding: 5px 10px;
+}
+
+.container .right-con .con .productDetail > ul > li span{
+  border: 1px solid navy;
+  flex: 8;
+  padding: 5px 10px;
+}
+
+.container .right-con .con .productDetail > ul > li a{
+  border: 1px solid navy;
+  padding: 5px 10px;
+}
+```
+</details>
+
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_123220_1](https://user-images.githubusercontent.com/116870666/234731810-72a59c30-d9b8-4da7-a54e-eeca96ecd914.jpg)
+</details>
+
+⚠️ 관리자 권한 접근 시 (상품 수정)
+<details>
+<summary>adminProductUpdate.html</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>productUpdate</title>
+    <link rel="stylesheet" th:href="@{/css/admin/adminProductUpdate.css}">
+</head>
+<body>
+<div class="container">
+    <!-- 레프트메뉴 -->
+    <div th:replace="~{fragments/common/adminLeftCon :: adminLeftConFragment}"></div>
+    <div class="right-con">
+        <!-- 어드민 헤더 -->
+        <div th:replace="~{fragments/common/adminHeader :: adminHeaderFragment}"></div>
+        <div class="bottom-header">
+            <h1>상품수정</h1>
+        </div>
+        <!-- 어드민 컨테이너 -->
+        <div class="con">
+            <!-- 상품수정페이지 -->
+            <div class="productUpdate">
+                <!-- 상품수정 -->
+                <form th:action="@{/admin/productUpdate}" method="post" enctype="multipart/form-data">
+                    <ul>
+                        <li>
+                            <label th:for="imgFile">상품이미지</label>
+                            <input type="text" name="imgNewName" th:value="${product.imgNewName}" readonly>
+                        </li>
+                        <li>
+                            <label th:for="productId">ID</label>
+                            <input type="text" name="productId" id="productId" th:value="${product.productId}" readonly>
+                        </li>
+                        <li>
+                            <input type="hidden" name="productType" th:value="${product.productType}">
+                        </li>
+                        <li>
+                            <label th:for="productName">상품명</label>
+                            <input type="text" name="productName" th:value="${product.productName}">
+                        </li>
+                        <li>
+                            <label th:for="productPrice">가격</label>
+                            <input type="text" name="productPrice" th:value="${product.productPrice}">
+                        </li>
+                        <li>
+                            <label th:for="productDesc">상품설명</label>
+                            <textarea name="productDesc" id="productDesc" th:text="${product.productDesc}" th:value="${product.productDesc}" cols="100" rows="30"></textarea>
+                        </li>
+                        <li>
+                            <input type="submit" value="수정완료">
+                            <a th:href="@{|/admin/productDetail/${product.productId}|}">취소</a>
+                        </li>
+                    </ul>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+```
+</details>
+
+<details>
+<summary>adminProductUpdate.css</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```css
+@import url(../common/adminHeader.css);
+@import url(../common/adminLeftCon.css);
+@import url(../common/reset.css);
+/*product insert*/
+
+.container{
+   width: 100vw;
+   height: 100vh;
+   display: flex;
+   justify-content: space-between;
+ }
+
+ /* right-con */
+
+ .container .right-con{
+   width: calc(100vw - 250px);
+   height: 100%;
+ }
+
+
+ .container .right-con .bottom-header{
+  width: 100%;
+  height: 100px;
+  box-sizing: border-box;
+  border-bottom: 1px solid navy;
+  display: flex;
+  align-items: center;
+}
+
+ .container .right-con .bottom-header h1{
+   line-height: 100%;
+   padding-left: 30px;
+   box-sizing: border-box;
+ }
+
+ /* 어드민 컨테이너 */
+
+ .container .right-con .con{
+   height: calc(100vh - 150px);
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   margin: 100px;
+
+ }
+
+ .container .right-con .con .productUpdate{
+   border: 1px solid navy;
+   height: 700px;
+   padding: 10px;
+   justify-content: center;
+   align-items: center;
+ }
+
+ /* .container .right-con .con .productInsert > ul{
+ } */
+
+ .container .right-con .con .productUpdate > form > ul > li{
+  /* display: flex;*/
+   justify-content: space-between;
+   gap: 10px;
+   padding: 10px;
+   display: inline-block;
+ }
+
+ .container .right-con .con .productUpdate > form > ul > li:nth-child(7){
+   padding-top: 20px;
+ }
+
+ .container .right-con .con .productUpdate > form >  ul > li label{
+   background-color: navy;
+   color: white;
+   flex: 2;
+   padding: 5px 10px;
+ }
+
+ .container .right-con .con .productUpdate > form >  ul > li input{
+   border: 1px solid navy;
+   padding: 5px 10px;
+ }
+  .container .right-con .con .productUpdate > form >  ul > li span img{
+    width: 100px;
+    height: 100px;
+    display: block;
+  }
+```
+</details>
+
+<details>
+<summary>Image</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_123220_2](https://user-images.githubusercontent.com/116870666/234731852-bb59231e-4f5a-4325-beeb-0b70ff0e9470.jpg)
+
+![20230417_123220_3](https://user-images.githubusercontent.com/116870666/234731921-4bf8d17b-e932-41da-b9dd-13ed1c4028ae.jpg)
+</details>
