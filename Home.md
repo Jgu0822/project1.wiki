@@ -2513,3 +2513,41 @@ align-items: center;
 
 ![20230417_123220_3](https://user-images.githubusercontent.com/116870666/234731921-4bf8d17b-e932-41da-b9dd-13ed1c4028ae.jpg)
 </details>
+
+## ✔️ 상품 목록
+
+## 💻 code
+<details>
+<summary>ProductService</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+//상품 삭제 시
+    @Transactional
+    public void productDeleteDo(Long productId) {
+        productRepository.deleteById(productId);
+    }
+```
+</details>
+
+<details>
+<summary>ProductController →AdminController</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+//상품 삭제
+    @GetMapping("/productDelete/{id}")
+    public String productDelete(@PathVariable(value = "id") Long productId) {
+        productService.productDeleteDo(productId);
+        return "redirect:/admin/productList";
+    }
+```
+</details>
+
+## 🖥️ View
+<details>
+<summary>접기/펼치기</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+![20230417_153229_1](https://user-images.githubusercontent.com/116870666/234732317-6474ad78-f5c5-45ad-96e1-eb36f44197d0.jpg)
+</details>
