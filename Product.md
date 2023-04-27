@@ -2514,7 +2514,7 @@ align-items: center;
 ![20230417_123220_3](https://user-images.githubusercontent.com/116870666/234731921-4bf8d17b-e932-41da-b9dd-13ed1c4028ae.jpg)
 </details>
 
-## ✔️ 상품 목록
+## ✔️ 상품 삭제
 
 ## 💻 code
 <details>
