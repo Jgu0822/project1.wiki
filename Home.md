@@ -2039,3 +2039,101 @@ align-items: center;
 <!-- summary 아래 한칸 공백 두어야함 -->
 ![20230417_151437_1](https://user-images.githubusercontent.com/116870666/234730409-3e3ad3d9-0a66-4f72-9fb0-69817af17a33.jpg)
 </details>
+
+***
+## ✔️ 상품 등록
+- 상품 수정 시 처음 수정페이지를 구성할 때 상품 쪽 Controller에 있었는데 <br>
+상품 수정은 권한이 있는 사람만 가능하기 때문에 AdminController로 변경
+
+## 💻 code
+<details>
+<summary>ProductEntity</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품수정(이미지 없을 때)
+    public static ProductEntity toProductUpdateEntity(ProductDto productDto){
+        ProductEntity productEntity=new ProductEntity();
+
+        // id 정보 필요 O
+        productEntity.setProductId(productDto.getProductId());
+        productEntity.setProductType(productDto.getProductType());
+        productEntity.setProductName(productDto.getProductName());
+        productEntity.setProductDesc(productDto.getProductDesc());
+        productEntity.setProductPrice(productDto.getProductPrice());
+        productEntity.setReviewCount(productDto.getReviewCount());
+        productEntity.setAttachImg(0);
+
+        return productEntity;
+    }
+
+// 상품수정(이미지 있을 때)
+		public static ProductEntity toProductUpdateEntity2(ProductDto productDto){
+        ProductEntity productEntity=new ProductEntity();
+
+        // id 정보 필요 O
+        productEntity.setProductId(productDto.getProductId());
+        productEntity.setProductType(productDto.getProductType());
+        productEntity.setProductName(productDto.getProductName());
+        productEntity.setProductDesc(productDto.getProductDesc());
+        productEntity.setProductPrice(productDto.getProductPrice());
+        productEntity.setReviewCount(productDto.getReviewCount());
+        productEntity.setAttachImg(1);
+
+        return productEntity;
+		}
+```
+</details>
+
+<details>
+<summary>ProductService</summary>
+
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+// 상품 수정 시
+    @Transactional
+    public void productUpdateDo(ProductDto productDto) {
+        if (productDto.getImgNewName().isEmpty()) {
+            ProductEntity productEntity = ProductEntity.toProductUpdateEntity(productDto);
+            productRepository.save(productEntity);
+        }else {
+            ProductEntity productEntity = ProductEntity.toProductUpdateEntity2(productDto);
+            productRepository.save(productEntity);
+        }
+
+    }
+```
+</details>
+
+
+<details>
+<summary>ProductController →AdminController</summary>
+
+🔔 updateGet
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+//상품 수정
+    @GetMapping("/productUpdate/{id}")
+    public String productUpdate(@PathVariable("id") Long productId, Model model) {
+
+        ProductDto product = productService.findByProduct(productId);
+        model.addAttribute("product", product);
+        return "admin/adminProductUpdate.html";
+
+    }
+```
+
+🔔 updatePost
+<!-- summary 아래 한칸 공백 두어야함 -->
+```java
+@PostMapping("/productUpdate")
+    public String productUpdateDo(@RequestParam(value = "imgNewName") String imgNewName, @ModelAttribute ProductDto productDto) {
+        productService.productUpdateDo(productDto);
+
+        return "redirect:/admin/productList";
+
+    }
+```
+</details>
+
+
